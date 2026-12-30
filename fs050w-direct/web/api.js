@@ -59,7 +59,9 @@ async function readSlot({id, storage}) {
   const detail = FS050WSmsData.extractMessage(raw);
   // The prefix before byte 44 contains modem metadata, including mutable flags.
   // Compare the full declared PDU, which includes sender, timestamp and body.
-  const full = raw.hex.toLowerCase();
+  // extractMessage accepts whitespace between complete hex bytes. Use the
+  // same canonical representation before interpreting fixed byte positions.
+  const full = raw.hex.replace(/\s/g, "").toLowerCase();
   const length = Number.parseInt(full.slice(88,96).match(/../g).reverse().join(""), 16);
   return {...detail, pdu:full.slice(96, 96 + 2*length)};
 }
